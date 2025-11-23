@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card summary-bar">
+    <div class="summary-item">
+        <div class="summary-label">Checking Balance</div>
+        <div class="summary-value">${{ "%.2f"|format(checking_balance) }}</div>
+    </div>
+    <div class="summary-item">
+        <div class="summary-label">Savings Balance</div>
+        <div class="summary-value">${{ "%.2f"|format(savings_balance) }}</div>
+    </div>
+    <div class="summary-item">
+        <div class="summary-label">Primary Account Holder</div>
+        <div class="summary-value">{{ full_name }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Welcome to Money Market Online Banking, {{ full_name }} 👋</h2>
+
+    <p style="margin-bottom: 6px;">
+        <strong>Checking:</strong>
+        <span style="font-size: 18px; color:#16a34a;">
+            ${{ "%.2f"|format(checking_balance) }}
+        </span><br>
+        <span style="font-size: 12px; color:#6b7280;">
+            Account # {{ checking_number }}
+        </span>
+    </p>
+
+    <p style="margin-top: 4px;">
+        <strong>Savings:</strong>
+        <span style="font-size: 18px; color:#1d4ed8;">
+            ${{ "%.2f"|format(savings_balance) }}
+        </span><br>
+        <span style="font-size: 12px; color:#6b7280;">
+            Account # {{ savings_number }}
+        </span>
+    </p>
+
+    <form method="post" action="{{ url_for('apply_interest') }}" style="margin-top:10px;">
+        <button type="submit">
+            💹 Apply 1% Monthly Interest to Savings
+        </button>
+    </form>
+
+    <p style="margin-top:10px;">
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </p>
+</div>
+
+<div class="row">
+    <div class="card">
+        <h3>Deposit</h3>
+        <form method="post" action="{{ url_for('deposit') }}">
+            <label>Account</label><br>
+            <label><input type="radio" name="account_type" value="checking" checked> Checking</label><br>
+            <label><input type="radio" name="account_type" value="savings"> Savings</label><br><br>
+
+            <label>Amount</label>
+            <input type="number" step="0.01" name="amount" required>
+
+            <button type="submit">💵 Deposit</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Withdraw</h3>
+        <form method="post" action="{{ url_for('withdraw') }}">
+            <label>Account</label><br>
+            <label><input type="radio" name="account_type" value="checking" checked> Checking</label><br>
+            <label><input type="radio" name="account_type" value="savings"> Savings</label><br><br>
+
+            <label>Amount</label>
+            <input type="number" step="0.01" name="amount" required>
+
+            <button type="submit">💳 Withdraw</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Transfer Between Accounts</h3>
+    <form method="post" action="{{ url_for('transfer') }}">
+        <label>Direction</label><br>
+        <label><input type="radio" name="direction" value="c_to_s" checked> Checking → Savings</label><br>
+        <label><input type="radio" name="direction" value="s_to_c"> Savings → Checking</label><br><br>
+
+        <label>Amount</label>
+        <input type="number" step="0.01" name="amount" required>
+
+        <button type="submit">🔄 Transfer</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Recent Transactions</h3>
+
+    {% if transactions %}
+        <table>
+            <thead>
+            <tr>
+                <th>Date/Time</th>
+                <th>Type</th>
+                <th>Account / Direction</th>
+                <th>Amount</th>
+                <th>Checking Bal.</th>
+                <th>Savings Bal.</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for tx in transactions|reverse %}
+                <tr>
+                    <td>{{ tx.time }}</td>
+                    <td>
+                        {% if tx.type == "Deposit" %}
+                            <span class="pill pill-deposit">Deposit</span>
+                        {% elif tx.type == "Withdraw" %}
+                            <span class="pill pill-withdraw">Withdraw</span>
+                        {% elif tx.type == "Transfer" %}
+                            <span class="pill pill-transfer">Transfer</span>
+                        {% else %}
+                            <span class="pill pill-interest">Interest</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if tx.direction %}
+                            {{ tx.direction }}
+                        {% else %}
+                            {{ tx.account }}
+                        {% endif %}
+                    </td>
+                    <td>${{ "%.2f"|format(tx.amount) }}</td>
+                    <td>${{ "%.2f"|format(tx.checking) }}</td>
+                    <td>${{ "%.2f"|format(tx.savings) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <p style="margin-top:8px; font-size:12px; color:#6b7280;">
+            Showing up to your 10 most recent transactions.
+        </p>
+    {% else %}
+        <p style="color:#6b7280; font-size:14px;">
+            No transactions yet. Make a deposit, withdrawal, transfer, or apply interest to see your history here.
+        </p>
+    {% endif %}
+</div>
+
+{% endblock %}
